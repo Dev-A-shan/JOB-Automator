@@ -1,0 +1,29 @@
+name: AEM Jobs Daily Digest
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # 8:00 AM EST (UTC-5) every day
+  workflow_dispatch:        # allows manual trigger from GitHub UI anytime
+
+jobs:
+  send-aem-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run AEM Job Mailer
+        env:
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+        run: python aem_job_mailer.py --now
